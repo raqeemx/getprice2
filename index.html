@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>راصد الأسعار الذكي — عين السوق للهواتف</title>
+  <meta name="description" content="أداة ذكية تراقب أسعار الهواتف في أمازون وجرير ونون وإكسترا، تكشف الخصم الوهمي، وتنبهك للفرص الحقيقية." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Tajawal', 'sans-serif'] },
+          colors: {
+            ink: '#0b1120', slate2: '#111c31', brand: '#00d4a0', brand2: '#0ea5e9',
+            gold: '#f59e0b', danger: '#ef4444', deal: '#22c55e',
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="bg-ink text-slate-100 font-sans min-h-screen">
+
+  <!-- شريط علوي -->
+  <header class="sticky top-0 z-40 backdrop-blur-lg bg-ink/80 border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand to-brand2 grid place-items-center shadow-lg shadow-brand/20">
+          <i class="fa-solid fa-eye text-ink text-lg"></i>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-black leading-tight">راصد الأسعار الذكي</h1>
+          <p class="text-[11px] text-slate-400 -mt-0.5">عين ترى السوق • عقل يقرّر • صوت ينبّه</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="scan-btn" class="hidden sm:flex items-center gap-2 bg-brand text-ink font-bold text-sm px-4 py-2 rounded-xl hover:brightness-110 transition">
+          <i class="fa-solid fa-radar"></i> افحص السوق الآن
+        </button>
+        <button id="bell-btn" class="relative w-11 h-11 rounded-xl bg-white/5 hover:bg-white/10 grid place-items-center transition">
+          <i class="fa-solid fa-bell text-lg"></i>
+          <span id="bell-count" class="hidden absolute -top-1 -left-1 min-w-[20px] h-5 px-1 rounded-full bg-danger text-white text-[11px] font-bold grid place-items-center">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- تنبيه القيد التقني -->
+  <div class="max-w-7xl mx-auto px-4 pt-3">
+    <div class="text-[12px] text-amber-200/90 bg-amber-500/10 border border-amber-400/20 rounded-xl px-3 py-2 flex items-start gap-2">
+      <i class="fa-solid fa-circle-info mt-0.5"></i>
+      <span>هذه نسخة تعمل بمحرك أسعار على بيانات محاكاة واقعية لعرض المنطق كاملاً (المراقبة + القرار + التنبيه). لربطها بأسعار حية من المتاجر يلزم خادم خلفي يقوم بجمع الأسعار دورياً.</span>
+    </div>
+  </div>
+
+  <!-- تبويبات -->
+  <nav class="max-w-7xl mx-auto px-4 mt-4">
+    <div class="flex gap-1 bg-slate2 rounded-2xl p-1 overflow-x-auto">
+      <button data-tab="dashboard" class="tab-btn flex-1 whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-bold transition"><i class="fa-solid fa-gauge-high ml-1"></i> لوحة القيادة</button>
+      <button data-tab="radar" class="tab-btn flex-1 whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-bold transition"><i class="fa-solid fa-satellite-dish ml-1"></i> رادار الصفقات</button>
+      <button data-tab="watchlist" class="tab-btn flex-1 whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-bold transition"><i class="fa-solid fa-star ml-1"></i> قائمة المراقبة</button>
+      <button data-tab="market" class="tab-btn flex-1 whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-bold transition"><i class="fa-solid fa-store ml-1"></i> كل الهواتف</button>
+    </div>
+  </nav>
+
+  <main class="max-w-7xl mx-auto px-4 py-6">
+    <div id="loading" class="text-center py-20 text-slate-400">
+      <i class="fa-solid fa-spinner fa-spin text-3xl mb-3"></i>
+      <p>جارٍ تشغيل العين والعقل...</p>
+    </div>
+
+    <!-- لوحة القيادة -->
+    <section id="tab-dashboard" class="tab-panel hidden space-y-6"></section>
+    <!-- رادار الصفقات -->
+    <section id="tab-radar" class="tab-panel hidden space-y-4"></section>
+    <!-- قائمة المراقبة -->
+    <section id="tab-watchlist" class="tab-panel hidden space-y-4"></section>
+    <!-- كل الهواتف -->
+    <section id="tab-market" class="tab-panel hidden space-y-4"></section>
+  </main>
+
+  <!-- درج التنبيهات -->
+  <div id="alerts-overlay" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-black/60" id="alerts-backdrop"></div>
+    <aside class="absolute top-0 bottom-0 left-0 w-full max-w-md bg-slate2 border-l border-white/10 flex flex-col translate-x-[-100%] transition-transform duration-300" id="alerts-drawer">
+      <div class="p-4 border-b border-white/10 flex items-center justify-between">
+        <h2 class="font-black text-lg"><i class="fa-solid fa-bell text-brand ml-1"></i> مركز التنبيهات — الصوت</h2>
+        <div class="flex items-center gap-2">
+          <button id="mark-all-read" class="text-xs text-slate-400 hover:text-white">تعليم الكل كمقروء</button>
+          <button id="close-alerts" class="w-9 h-9 rounded-lg bg-white/5 hover:bg-white/10 grid place-items-center"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
+      <div id="alerts-list" class="flex-1 overflow-y-auto p-3 space-y-3"></div>
+    </aside>
+  </div>
+
+  <!-- نافذة تفاصيل الهاتف -->
+  <div id="phone-modal" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-black/70" id="modal-backdrop"></div>
+    <div class="absolute inset-0 overflow-y-auto p-4 grid place-items-start sm:place-items-center">
+      <div class="relative w-full max-w-2xl bg-slate2 border border-white/10 rounded-2xl mt-6 sm:mt-0" id="modal-content"></div>
+    </div>
+  </div>
+
+  <button id="scan-fab" class="sm:hidden fixed bottom-5 left-5 z-30 bg-brand text-ink font-bold px-5 py-3 rounded-full shadow-lg shadow-brand/30 flex items-center gap-2">
+    <i class="fa-solid fa-satellite-dish"></i> افحص السوق
+  </button>
+
+  <footer class="max-w-7xl mx-auto px-4 py-8 text-center text-slate-500 text-xs">
+    راصد الأسعار الذكي — يراقب أمازون · جرير · نون · إكسترا | صُمّم لمساعدتك على اتخاذ قرار شراء أذكى.
+  </footer>
+
+  <script src="js/engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

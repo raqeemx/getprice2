@@ -1,0 +1,48 @@
+/* راصد الأسعار الذكي — أنماط مخصصة */
+:root { --brand:#00d4a0; }
+* { scrollbar-width: thin; scrollbar-color: #334155 transparent; }
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-thumb { background:#334155; border-radius: 8px; }
+
+.tab-btn { color:#94a3b8; }
+.tab-btn.active { background:linear-gradient(135deg,#00d4a0,#0ea5e9); color:#0b1120; }
+
+.card { background:#111c31; border:1px solid rgba(255,255,255,.08); border-radius:1rem; }
+.card-hover { transition:transform .18s ease, box-shadow .18s ease, border-color .18s; }
+.card-hover:hover { transform:translateY(-3px); border-color:rgba(0,212,160,.4); box-shadow:0 10px 30px -10px rgba(0,212,160,.25); }
+
+/* شارات المتاجر */
+.store-badge { font-size:11px; font-weight:700; padding:2px 8px; border-radius:6px; }
+.store-amazon { background:#ff990022; color:#ffb84d; }
+.store-jarir  { background:#e4002b22; color:#ff5c78; }
+.store-noon   { background:#feee0022; color:#e6d800; }
+.store-extra  { background:#00447c33; color:#5ea0e8; }
+
+/* أحكام القرار */
+.verdict-deal   { background:#22c55e22; color:#4ade80; border:1px solid #22c55e55; }
+.verdict-good   { background:#0ea5e922; color:#38bdf8; border:1px solid #0ea5e955; }
+.verdict-normal { background:#64748b22; color:#94a3b8; border:1px solid #64748b55; }
+.verdict-fake   { background:#ef444422; color:#f87171; border:1px solid #ef444455; }
+
+.pulse-ring { animation: pulse 2s infinite; }
+@keyframes pulse {
+  0% { box-shadow:0 0 0 0 rgba(0,212,160,.5); }
+  70% { box-shadow:0 0 0 12px rgba(0,212,160,0); }
+  100% { box-shadow:0 0 0 0 rgba(0,212,160,0); }
+}
+
+.deal-glow { position:relative; }
+.deal-glow::before {
+  content:""; position:absolute; inset:-1px; border-radius:1rem;
+  background:linear-gradient(120deg,#22c55e,#00d4a0,#0ea5e9); z-index:-1; opacity:.7;
+  filter:blur(6px);
+}
+
+/* شريط التقدّم لقوة الفرصة */
+.severity-bar { height:6px; border-radius:6px; background:rgba(255,255,255,.08); overflow:hidden; }
+.severity-fill { height:100%; border-radius:6px; background:linear-gradient(90deg,#f59e0b,#22c55e); }
+
+.alert-unread { border-right:3px solid #00d4a0; }
+
+@keyframes toastIn { from{opacity:0; transform:translateY(-12px);} to{opacity:1; transform:translateY(0);} }
+.toast { animation: toastIn .35s ease; }
